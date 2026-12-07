@@ -38,11 +38,17 @@ public class FlashcardActivity extends AppCompatActivity {
         });
 
         String groupName = getIntent().getStringExtra("group");
-        cards = CardData.GROUPS.get(groupName);
-        if (cards == null) {
-            groupName = CardData.GROUPS.keySet().iterator().next();
-            cards = CardData.GROUPS.get(groupName);
+        CardStore store = new CardStore(this);
+        CardStore.Group group = groupName == null ? null : store.find(groupName);
+        if (group == null && !store.groups().isEmpty()) {
+            group = store.groups().get(0);
         }
+        if (group == null) {
+            finish();
+            return;
+        }
+        groupName = group.name;
+        cards = group.cards.toArray(new String[0][]);
         setTitle(groupName);
 
         for (int i = 0; i < cards.length; i++) {
@@ -57,6 +63,7 @@ public class FlashcardActivity extends AppCompatActivity {
 
         Button prevButton = findViewById(R.id.prev_button);
         prevButton.setOnClickListener(v -> {
+            if (order.isEmpty()) return;
             position = (position - 1 + order.size()) % order.size();
             showingFront = true;
             showCard();
@@ -64,6 +71,7 @@ public class FlashcardActivity extends AppCompatActivity {
 
         Button nextButton = findViewById(R.id.next_button);
         nextButton.setOnClickListener(v -> {
+            if (order.isEmpty()) return;
             position = (position + 1) % order.size();
             showingFront = true;
             showCard();
@@ -73,11 +81,17 @@ public class FlashcardActivity extends AppCompatActivity {
     }
 
     private void flip() {
+        if (order.isEmpty()) return;
         showingFront = !showingFront;
         showCard();
     }
 
     private void showCard() {
+        if (order.isEmpty()) {
+            cardText.setText("This list is empty. Add cards with the Edit button on the home screen.");
+            counterText.setText("0 of 0");
+            return;
+        }
         int cardIndex = order.get(position);
         cardText.setText(showingFront ? cards[cardIndex][0] : cards[cardIndex][1]);
         counterText.setText((position + 1) + " of " + cards.length);

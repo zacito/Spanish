@@ -19,6 +19,9 @@
         <activity
             android:name=".FlashcardActivity"
             android:exported="false" />
+        <activity
+            android:name=".GroupEditorActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
