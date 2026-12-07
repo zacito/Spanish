@@ -2,11 +2,15 @@ package com.example.spanishflashcards;
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class FlashcardActivity extends AppCompatActivity {
@@ -23,6 +27,15 @@ public class FlashcardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_flashcard);
+
+        View root = findViewById(R.id.flashcard_root);
+        int basePad = Math.round(24 * getResources().getDisplayMetrics().density);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(basePad + bars.left, basePad + bars.top,
+                    basePad + bars.right, basePad + bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
 
         String groupName = getIntent().getStringExtra("group");
         cards = CardData.GROUPS.get(groupName);
@@ -52,14 +65,6 @@ public class FlashcardActivity extends AppCompatActivity {
         Button nextButton = findViewById(R.id.next_button);
         nextButton.setOnClickListener(v -> {
             position = (position + 1) % order.size();
-            showingFront = true;
-            showCard();
-        });
-
-        Button shuffleButton = findViewById(R.id.shuffle_button);
-        shuffleButton.setOnClickListener(v -> {
-            Collections.shuffle(order);
-            position = 0;
             showingFront = true;
             showCard();
         });
